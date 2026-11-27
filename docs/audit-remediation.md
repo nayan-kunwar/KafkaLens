@@ -157,11 +157,16 @@ npm audit --audit-level=moderate
 - L-10: shutdown moved to `createShutdownHandler()` with tests for idempotence, flush ordering,
   failure tolerance, and forced exit. `runMigrateCli()` and `runRetainCli()` return exit codes and
   are tested with injected pools, including structured failures and invalid configuration.
-- Dev advisories: `overrides` pin `minimatch` to `^11.0.5` and `glob` to `^14.0.4`. Both provide
-  CommonJS exports, and the ESLint toolchain plus an archiver glob/directory smoke test pass.
-  Re-checked on 2026-11-10: ESLint, TypeScript-ESLint, and Testcontainers still resolve vulnerable
-  older ranges, so removing the overrides reintroduces 18 moderate advisories. Remove them once
-  those packages widen their dependency ranges.
+- Dev advisories: the `glob` override pins it to `^14.0.4` for Testcontainers' archiver chain.
+  `archiver-utils@5.0.2` still asks for `glob ^10.0.0`, so a clean install without the override
+  resolves vulnerable `glob` and `minimatch` versions and reintroduces 8 moderate advisories. The
+  ESLint toolchain and an archiver glob/directory smoke test pass with the override.
+- The `minimatch` override was removed on 2026-11-27. ESLint 10.15 and `glob@14.0.4` require
+  `minimatch ^11.0.5` or newer; TypeScript-ESLint 8.74 allows `^11.0.1`, and the lock resolves the
+  patched `11.0.9`.
+- Re-checked on 2026-11-27: transitive `hono` and `@hono/node-server` advisories were cleared by
+  updating within the MCP SDK's allowed ranges (`hono@4.13.23`, `@hono/node-server@2.1.11`).
+  Remove the `glob` override once Testcontainers or `archiver-utils` widens its range.
 
 ### Accepted risks
 
@@ -173,28 +178,32 @@ npm audit --audit-level=moderate
 
 ## Verification log
 
-| Date       | Batch        | Command                                   | Result                                    |
-| ---------- | ------------ | ----------------------------------------- | ----------------------------------------- |
-| 2026-11-07 | Baseline     | `npm run check`                           | 224/224 unit tests passing                |
-| 2026-11-07 | Baseline     | `npm run build`                           | Passing                                   |
-| 2026-11-07 | Baseline     | `npm run test:integration`                | 25/25 passing                             |
-| 2026-11-07 | Baseline     | `npm audit --omit=dev`                    | 5 vulnerabilities (2 high, 3 moderate)    |
-| 2026-11-07 | Remediation  | `npm run check`                           | 253/253 unit tests passing                |
-| 2026-11-07 | Remediation  | `npm run build && npm run build:demo`     | Passing; clean `dist` and `dist-demo`     |
-| 2026-11-07 | Remediation  | `npm run test:integration`                | 25/25 passing                             |
-| 2026-11-07 | Remediation  | `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities                         |
-| 2026-11-07 | Remediation  | `docker build --target demo`              | Demo and runtime stages built             |
-| 2026-11-07 | Remediation  | runtime image inspection                  | No `dist-demo` output and no `.map` files |
-| 2026-11-07 | Finalization | `npm run check`                           | 263/263 unit tests passing                |
-| 2026-11-07 | Finalization | `npm run build && npm run build:demo`     | Passing                                   |
-| 2026-11-07 | Finalization | `npm run test:integration`                | 25/25 passing                             |
-| 2026-11-07 | Finalization | `npm audit --audit-level=moderate`        | 0 vulnerabilities (including dev)         |
-| 2026-11-07 | Finalization | `docker build --target demo`              | Demo and runtime stages built clean       |
-| 2026-11-07 | Finalization | runtime image inspection                  | No `dist-demo` output and no `.map` files |
-| 2026-11-10 | Release      | `npm run check`                           | 263/263 unit tests passing                |
-| 2026-11-10 | Release      | `npm run build && npm run build:demo`     | Passing                                   |
-| 2026-11-10 | Release      | `npm run test:integration`                | 25/25 passing                             |
-| 2026-11-10 | Release      | `npm audit --audit-level=moderate`        | 0 vulnerabilities (including dev)         |
-| 2026-11-10 | Release      | `docker build --target demo` / runtime    | Passing; runtime Node v22.22.0            |
-| 2026-11-10 | Release      | runtime image inspection                  | No `dist-demo` output and no `.map` files |
-| 2026-11-10 | Release      | demo scenarios                            | Four captures in `docs/examples/`         |
+| Date       | Batch        | Command                                      | Result                                    |
+| ---------- | ------------ | -------------------------------------------- | ----------------------------------------- |
+| 2026-11-07 | Baseline     | `npm run check`                              | 224/224 unit tests passing                |
+| 2026-11-07 | Baseline     | `npm run build`                              | Passing                                   |
+| 2026-11-07 | Baseline     | `npm run test:integration`                   | 25/25 passing                             |
+| 2026-11-07 | Baseline     | `npm audit --omit=dev`                       | 5 vulnerabilities (2 high, 3 moderate)    |
+| 2026-11-07 | Remediation  | `npm run check`                              | 253/253 unit tests passing                |
+| 2026-11-07 | Remediation  | `npm run build && npm run build:demo`        | Passing; clean `dist` and `dist-demo`     |
+| 2026-11-07 | Remediation  | `npm run test:integration`                   | 25/25 passing                             |
+| 2026-11-07 | Remediation  | `npm audit --omit=dev --audit-level=high`    | 0 vulnerabilities                         |
+| 2026-11-07 | Remediation  | `docker build --target demo`                 | Demo and runtime stages built             |
+| 2026-11-07 | Remediation  | runtime image inspection                     | No `dist-demo` output and no `.map` files |
+| 2026-11-07 | Finalization | `npm run check`                              | 263/263 unit tests passing                |
+| 2026-11-07 | Finalization | `npm run build && npm run build:demo`        | Passing                                   |
+| 2026-11-07 | Finalization | `npm run test:integration`                   | 25/25 passing                             |
+| 2026-11-07 | Finalization | `npm audit --audit-level=moderate`           | 0 vulnerabilities (including dev)         |
+| 2026-11-07 | Finalization | `docker build --target demo`                 | Demo and runtime stages built clean       |
+| 2026-11-07 | Finalization | runtime image inspection                     | No `dist-demo` output and no `.map` files |
+| 2026-11-10 | Release      | `npm run check`                              | 263/263 unit tests passing                |
+| 2026-11-10 | Release      | `npm run build && npm run build:demo`        | Passing                                   |
+| 2026-11-10 | Release      | `npm run test:integration`                   | 25/25 passing                             |
+| 2026-11-10 | Release      | `npm audit --audit-level=moderate`           | 0 vulnerabilities (including dev)         |
+| 2026-11-10 | Release      | `docker build --target demo` / runtime       | Passing; runtime Node v22.22.0            |
+| 2026-11-10 | Release      | runtime image inspection                     | No `dist-demo` output and no `.map` files |
+| 2026-11-10 | Release      | demo scenarios                               | Four captures in `docs/examples/`         |
+| 2026-11-27 | Maintenance  | `npm ci && npm audit --audit-level=moderate` | 0 vulnerabilities (including dev)         |
+| 2026-11-27 | Maintenance  | `npm run check`                              | 263/263 unit tests passing                |
+| 2026-11-27 | Maintenance  | `npm run build && npm run build:demo`        | Passing                                   |
+| 2026-11-27 | Maintenance  | `npm run test:integration`                   | 25/25 passing                             |

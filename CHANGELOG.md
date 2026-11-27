@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Upgraded GitHub Actions to `actions/checkout@v7` and `actions/setup-node@v7`.
+- Removed the redundant `minimatch` override. The `glob` override remains at `^14.0.4` for Testcontainers' archiver chain.
+- Updated ESLint, TypeScript-ESLint, `hono`, and `@hono/node-server` within their existing ranges, clearing new moderate advisories.
+
 ## 0.2.2 - 2026-11-10
 
 - Node.js 22.22 or newer is required. The Docker images, CI, and `.nvmrc` are pinned to 22.22.0, matching the Testcontainers engine requirement.
