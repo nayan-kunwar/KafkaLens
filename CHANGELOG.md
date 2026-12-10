@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.2.3 - 2026-12-10
 
 - Upgraded GitHub Actions to `actions/checkout@v7` and `actions/setup-node@v7`.
-- Removed the redundant `minimatch` override. The `glob` override remains at `^14.0.4` for Testcontainers' archiver chain.
-- Updated ESLint, TypeScript-ESLint, `hono`, and `@hono/node-server` within their existing ranges, clearing new moderate advisories.
+- Removed the redundant `minimatch` override. The `glob` override remains at `^14.0.9` for Testcontainers' archiver chain.
+- Updated ESLint, TypeScript-ESLint, `hono`, `@hono/node-server`, `cross-spawn`, `glob`, and `minimatch`, clearing one critical, one moderate, and one low advisory.
 
 ## 0.2.2 - 2026-11-10
 
