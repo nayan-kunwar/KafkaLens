@@ -9,3 +9,6 @@ coverage/
 .DS_Store
 .idea/
 .vscode/
+
+# Personal learning notes (not part of the project)
+docs/learning-mcp.md
