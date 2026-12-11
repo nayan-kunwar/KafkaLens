@@ -22,7 +22,7 @@ The image runs as the unprivileged `node` user. It contains the compiled server 
 Build the production target:
 
 ```bash
-docker build --target runtime -t kafka-lens:0.2.2 .
+docker build --target runtime -t kafka-lens:0.2.3 .
 ```
 
 Pin the image by digest in production. The runtime stage is `node:22.22.0-alpine`; Node.js 22.22 or newer is required.

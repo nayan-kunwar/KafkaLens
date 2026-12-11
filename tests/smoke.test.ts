@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import type { Kafka } from 'kafkajs';
@@ -47,8 +49,11 @@ describe('smoke', () => {
   });
 
   it('identifies itself as kafka-lens', () => {
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+      version: string;
+    };
     expect(SERVER_INFO.name).toBe('kafka-lens');
-    expect(SERVER_INFO.version).toBe('0.2.1');
+    expect(SERVER_INFO.version).toBe(pkg.version);
   });
 
   it('registers the read-only tool allowlist', async () => {

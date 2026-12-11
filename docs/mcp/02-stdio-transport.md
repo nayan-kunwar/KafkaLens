@@ -3,7 +3,7 @@
 ## The model
 
 For the stdio transport (what kafka-lens uses), the [spec's transport
-section](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#stdio)
+section](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#stdio)
 defines a strict subprocess contract:
 
 > - The client launches the MCP server as a subprocess.

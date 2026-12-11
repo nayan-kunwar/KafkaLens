@@ -51,7 +51,7 @@ import {
 import { registerPrompts } from './prompts.js';
 import { registerResources } from './resources.js';
 
-export const SERVER_INFO = { name: 'kafka-lens', version: '0.2.1' } as const;
+export const SERVER_INFO = { name: 'kafka-lens', version: '0.2.3' } as const;
 
 export interface ServerDeps {
   adminService: AdminService;

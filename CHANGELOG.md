@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fixed the MCP `SERVER_INFO` version (`0.2.1` → `0.2.3`, matching `package.json`); the smoke test now compares it against `package.json` so it cannot drift again.
+- Corrected stale documentation: the MCP learning notes listed 10 tools (now 17 in registration order), the deployment image example tagged `0.2.2`, the negotiated protocol version was recorded as `2024-11-05` (installed SDK latest is `2025-11-25`), and the error-handling note pointed at outdated `run-tool.ts` lines and snippet. Spec links were refreshed from `2025-06-18` to `2025-11-25`.
+
 ## 0.2.3 - 2026-12-10
 
 - Upgraded GitHub Actions to `actions/checkout@v7` and `actions/setup-node@v7`.

@@ -4,7 +4,7 @@
 
 Tools are the request/response primitives of MCP and are **model-controlled**: the LLM
 discovers them and decides when to call them. From the spec's [Tools
-page](https://modelcontextprotocol.io/specification/2025-06-18/server/tools):
+page](https://modelcontextprotocol.io/specification/2025-11-25/server/tools):
 
 | Field          | Purpose                                                        |
 | -------------- | -------------------------------------------------------------- |
@@ -44,25 +44,32 @@ sequenceDiagram
 
 ## How kafka-lens registers tools
 
-- `src/server/mcp-server.ts` registers 10 tools via the MCP SDK's `registerTool`, passing
+- `src/server/mcp-server.ts` registers 17 tools via the MCP SDK's `registerTool`, passing
   **Zod raw shapes** as `inputSchema` — the SDK converts them to JSON Schema and
   validates every `tools/call` before our handler runs (schema violations become
   JSON-RPC `-32602`, layer 1 in note 01).
 - Handlers live in `src/tools/` and are wrapped by the shared `executeTool` runner
   (`src/tools/run-tool.ts`) so every tool returns a uniform `CallToolResult`.
 
-| Tool                       | Returns                                                     |
-| -------------------------- | ----------------------------------------------------------- |
-| `health_check`             | Server liveness                                             |
-| `get_cluster_info`         | Cluster id, controller, brokers (live)                      |
-| `list_topics`              | Topic names + `total`/`truncated` flags, bounded by `limit` |
-| `get_topic_metadata`       | Partition count, per-partition leader/replicas/ISR          |
-| `get_partition_info`       | Per-partition leader/replicas/ISR + high/low watermarks     |
-| `list_consumer_groups`     | Group ids + state/`memberCount`, bounded by `limit`         |
-| `get_consumer_group`       | State, protocol, members for one group                      |
-| `get_consumer_assignments` | Decoded topic-partition assignments per member              |
-| `get_consumer_lag`         | Per-partition lag or per-topic summaries, unknown kept null |
-| `get_lag_history`          | Recorded lag observations, newest first, filtered           |
+| Tool                          | Returns                                                      |
+| ----------------------------- | ------------------------------------------------------------ |
+| `health_check`                | Server liveness (no dependency contact)                      |
+| `get_readiness`               | Kafka/PostgreSQL/Redis status; a down dependency is a status |
+| `get_cluster_info`            | Cluster id, controller, brokers (live)                       |
+| `list_topics`                 | Topic names + `total`/`truncated` flags, bounded by `limit`  |
+| `get_topic_metadata`          | Partition count, per-partition leader/replicas/ISR           |
+| `get_partition_info`          | Per-partition leader/replicas/ISR + high/low watermarks      |
+| `list_consumer_groups`        | Group ids + state/`memberCount`, bounded by `limit`          |
+| `get_consumer_group`          | State, protocol, members for one group                       |
+| `get_consumer_assignments`    | Decoded topic-partition assignments per member               |
+| `get_consumer_lag`            | Per-partition lag or per-topic summaries, unknown kept null  |
+| `get_lag_history`             | Recorded lag observations, newest first, filtered            |
+| `analyze_consumer_lag`        | Live lag + history with deterministic findings               |
+| `analyze_partition_imbalance` | Per-partition lag skew vs. `PARTITION_IMBALANCE_RATIO`       |
+| `analyze_throughput`          | Estimated incoming/processing rates and lag growth           |
+| `detect_stalled_consumers`    | Per-partition progress class; no progress is not a crash     |
+| `diagnose_consumer_group`     | Full investigation: findings, evidence, ranked report        |
+| `find_similar_incidents`      | Stored incidents overlapping group, topic, or finding types  |
 
 ## Running it in MCP Inspector
 

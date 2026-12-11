@@ -36,7 +36,7 @@ schema-valid. The authoritative failure signal for the tool itself is
 
 ## What the spec says
 
-From the MCP spec's [Error Handling section](https://modelcontextprotocol.io/specification/2025-06-18/server/tools#error-handling),
+From the MCP spec's [Error Handling section](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#error-handling),
 tools use **two error reporting mechanisms**:
 
 > 1. **Protocol Errors**: Standard JSON-RPC errors for issues like: Unknown tools,
@@ -87,12 +87,17 @@ faults).
 
 ## How kafka-lens implements it
 
-`src/tools/run-tool.ts:19-27` — every tool runs through one shared runner:
+`src/tools/run-tool.ts:20-66` (`executeTool`) — every tool runs through one shared runner.
+The error path (simplified only by omitting the timer/metrics bookkeeping around it):
 
 ```ts
 (err: unknown) => {
   const appError = err instanceof AppError ? err : new AppError('INTERNAL', 'Tool failed');
-  logger.warn({ tool, durationMs, error: appError.toJSON() }, 'tool failed');
+  metrics.toolCall(tool, durationMs, appError.code);
+  // Keep the underlying cause and stack in server logs. The client gets
+  // only the structured AppError, which never contains connection
+  // strings or credentials for unexpected failures.
+  logger.warn({ tool, durationMs, error: appError.toJSON(), err }, 'tool failed');
   return {
     isError: true,
     content: [{ type: 'text' as const, text: JSON.stringify(appError.toJSON()) }],
@@ -102,7 +107,11 @@ faults).
 
 - **Success** → `content` only (`isError` omitted ⇒ false).
 - **AppError / unexpected failure** → `isError: true` + the structured error JSON as
-  content (code, message, context — never secrets).
+  content (code, message, context — never secrets). The original cause and stack stay in
+  the server log (`err` in the `logger.warn` call above); the client never sees them.
+- **Timeout** (`TOOL_TIMEOUT_MS`, default 60s) → same `isError: true` shape with code
+  `INTERNAL`. The deadline rejects the response via `Promise.race`; it does not cancel
+  the underlying Kafka operation.
 - **Invalid arguments** never reach this runner: the MCP SDK validates the Zod input
   schema first and answers with a JSON-RPC `-32602` error (layer 1).
 
